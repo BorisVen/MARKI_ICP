@@ -151,7 +151,7 @@ export default function NftViewerPage({ source, onClose, onSignIn }: Props) {
                 )}
                 {nft.nfcUid && <div className="md-row"><span className="muted">NFC-мітка</span><span>✓ прив’язана</span></div>}
                 {nft.mintAddress?.startsWith('icp:') && (
-                  <div className="md-row"><span className="muted">Блокчейн</span><span>Internet Computer · № {nft.mintAddress.split(':')[2]}</span></div>
+                  <div className="md-row"><span className="muted">Блокчейн</span><span>№ {nft.mintAddress.split(':')[2]}</span></div>
                 )}
                 {nft.forSale && nft.price !== undefined && (
                   <div className="md-row"><span className="muted">Ціна</span><strong style={{ color: 'var(--primary)' }}>{nft.price} {nft.currency ?? ''}</strong></div>

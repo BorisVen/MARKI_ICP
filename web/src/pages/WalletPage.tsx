@@ -57,7 +57,7 @@ export default function WalletPage({ onJumpTo }: { onJumpTo: (p: PageId) => void
       <div className="page-head">
         <div>
           <h2>Гаманець</h2>
-          <p>{canCreate ? 'Де живуть ваші NFT і тариф у блокчейні ICP.' : 'Де живуть ваші NFT у блокчейні ICP.'}</p>
+          <p>{canCreate ? 'Де живуть ваші NFT і тариф у блокчейні.' : 'Де живуть ваші NFT у блокчейні.'}</p>
         </div>
       </div>
 
@@ -80,12 +80,12 @@ export default function WalletPage({ onJumpTo }: { onJumpTo: (p: PageId) => void
         <>
           <div className="card own-hero">
             <div className="wh-icon"><Icon.Lock size={28} /></div>
-            <h3>Власний гаманець ICP</h3>
+            <h3>Власний гаманець</h3>
             <p className="muted">NFT, які ви {canCreate ? 'створюєте й ' : ''}отримуєте, належатимуть тільки вам — не Marki і не застосунку.</p>
             <ul className="wh-list">
               <li><Icon.Check size={16} /> Вхід відбитком, Face ID або ключем доступу</li>
               <li><Icon.Check size={16} /> Без розширень, паролів і seed-фраз</li>
-              <li><Icon.Check size={16} /> Безкоштовно — Internet Identity від творців ICP</li>
+              <li><Icon.Check size={16} /> Безкоштовно, без розширень і seed-фраз</li>
               <li><Icon.Check size={16} /> {canCreate ? 'Тариф і NFT' : 'NFT'} зі сховища Marki перенесемо самі</li>
             </ul>
             <button className="btn btn-primary btn-block" onClick={create} disabled={!!busy}>
@@ -169,7 +169,7 @@ export default function WalletPage({ onJumpTo }: { onJumpTo: (p: PageId) => void
       <details className="soft">
         <summary>Як це працює</summary>
         <div className="muted" style={{ fontSize: 13, lineHeight: 1.6 }}>
-          <p><strong>Internet Identity</strong> — безкоштовний вхід у блокчейн ICP від DFINITY. Ключ створюється на вашому пристрої й захищений відбитком чи Face ID; ні Marki, ні хтось інший його не має.</p>
+          <p><strong>Internet Identity</strong> — безкоштовний вхід у блокчейн. Ключ створюється на вашому пристрої й захищений відбитком чи Face ID; ні Marki, ні хтось інший його не має.</p>
           <p><strong>На телефоні й на сайті</strong> — один і той самий гаманець: у застосунку вхід відкривається в браузері й повертає вас назад.</p>
           <p><strong>Якщо загубите телефон</strong> — додайте другий пристрій або ключ відновлення на <a href="https://identity.ic0.app" target="_blank" rel="noreferrer">identity.ic0.app</a>. Без них доступ до гаманця не відновити.</p>
           <p><strong>Подарунки</strong> — NFT з вашого гаманця переходять отримувачу після вашого підтвердження тут, у блоці «NFT у блокчейні»; подаровані вам — приходять одразу на ваш гаманець.</p>

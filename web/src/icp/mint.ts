@@ -59,7 +59,7 @@ export async function mintPhotoOnChain(
     onProgress?.(`Завантаження фото в канiстру: ${Math.min(100, Math.round(((off + CHUNK_BYTES) / bytes.length) * 100))}%`);
     unwrap(await payments.append_chunk(uploadId, bytes.subarray(off, off + CHUNK_BYTES)));
   }
-  onProgress?.(copies > 1 ? `Мінт ${copies} editions у ICP…` : 'Мінт у ICP…');
+  onProgress?.(copies > 1 ? `Запис ${copies} NFT у блокчейн…` : 'Запис у блокчейн…');
   const res = unwrap(to
     ? await payments.mint_uploaded_to(uploadId, JSON.stringify(metadata), copies, [to])
     : await payments.mint_uploaded(uploadId, JSON.stringify(metadata), copies));

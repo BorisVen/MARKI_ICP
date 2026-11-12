@@ -180,7 +180,7 @@ export default function CreateNftPage({ onJumpTo }: { onJumpTo: (p: PageId) => v
           {preview && <img src={preview} alt="" className="create-done-img" />}
           {done && (
             <div className="card v-card" style={{ flexDirection: 'column', gap: 0 }}>
-              <div className="md-row"><span className="muted">Записано в блокчейн</span><strong>Internet Computer · № {done.tokenIds.length > 6 ? `${done.tokenIds[0]}–${done.tokenIds[done.tokenIds.length - 1]}` : done.tokenIds.map(String).join(', ')}</strong></div>
+              <div className="md-row"><span className="muted">Записано в блокчейн</span><strong>№ {done.tokenIds.length > 6 ? `${done.tokenIds[0]}–${done.tokenIds[done.tokenIds.length - 1]}` : done.tokenIds.map(String).join(', ')}</strong></div>
               <div className="md-row"><span className="muted">Вартість запису</span><span>{usd < 0.01 ? 'менше 1 цента' : `$${usd.toFixed(2)}`} · оплачує Marki</span></div>
               <div className="md-row"><span className="muted">Залишилось у тарифі</span><strong>{done.subscription.photo_mints_left.toString()} NFT з фото</strong></div>
             </div>
@@ -199,7 +199,7 @@ export default function CreateNftPage({ onJumpTo }: { onJumpTo: (p: PageId) => v
       <div className="page-head">
         <div>
           <h2>Створити NFT</h2>
-          <p>Цифровий паспорт для твоєї речі: фото, назва — і запис у блокчейні ICP.</p>
+          <p>Цифровий паспорт для твоєї речі: фото, назва — і запис у блокчейні.</p>
         </div>
       </div>
 
@@ -226,7 +226,7 @@ export default function CreateNftPage({ onJumpTo }: { onJumpTo: (p: PageId) => v
 
         <div className="card">
           <div className="field"><label>Назва *</label><input value={title} maxLength={60} onChange={e => setTitle(e.target.value)} placeholder="напр. Годинник Aurora" /></div>
-          <div className="field"><label>Опис</label><textarea value={description} maxLength={300} onChange={e => setDescription(e.target.value)} placeholder="Що це за річ, звідки, чим особлива" /></div>
+          <div className="field"><label>Опис</label><textarea value={description} maxLength={1000} onChange={e => setDescription(e.target.value)} placeholder="Що це за річ, звідки, чим особлива" /></div>
           <div className="field">
             <label>Колекція <span className="muted">(необов’язково)</span></label>
             <input value={collection} maxLength={40} onChange={e => setCollection(e.target.value)} placeholder="напр. Aurora Classic" />
@@ -255,7 +255,7 @@ export default function CreateNftPage({ onJumpTo }: { onJumpTo: (p: PageId) => v
               <div className="field">
                 <label>Валюта</label>
                 <select value={currency} onChange={e => setCurrency(e.target.value)}>
-                  <option value="UAH">₴ UAH</option><option value="USD">$ USD</option><option value="ICP">ICP</option>
+                  <option value="UAH">₴ UAH</option><option value="USD">$ USD</option>
                 </select>
               </div>
             </div>

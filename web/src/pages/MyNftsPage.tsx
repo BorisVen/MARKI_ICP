@@ -135,7 +135,7 @@ export function Passport({ nft, collection, reserved, ownerName, ownerId, onBack
           <div className="ph-seals">
             <span className="chain-badge">✓ Оригінал</span>
             {nft.nfcUid && <span className="chain-badge info">📲 NFC-мітка</span>}
-            {token && <span className="chain-badge info">⛓️ ICP № {token}</span>}
+            {token && <span className="chain-badge info">⛓️ № {token}</span>}
           </div>
           <div className="ph-no">{passportNo(nft.id)}</div>
         </div>

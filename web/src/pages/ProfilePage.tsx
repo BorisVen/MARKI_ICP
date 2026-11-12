@@ -398,7 +398,7 @@ function MenuSheet({ onClose, onJumpTo }: { onClose: () => void; onJumpTo: (p: P
               {item(<Icon.Wallet />, 'Мій гаманець', user!.icpWalletKind === 'ii'
                 ? `Internet Identity · ${user!.icpPrincipal!.slice(0, 5)}…${user!.icpPrincipal!.slice(-3)}`
                 : 'Створіть свій — NFT будуть тільки ваші', () => onJumpTo('wallet'))}
-              {canCreate && item(<Icon.Tag />, 'Тарифи', 'Пакети мінтів у блокчейні ICP', () => onJumpTo('plans'))}
+              {canCreate && item(<Icon.Tag />, 'Тарифи', 'Пакети NFT для створення', () => onJumpTo('plans'))}
             </div>
 
             <div className="drawer-caption">Статистика</div>

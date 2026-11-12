@@ -110,7 +110,7 @@ export default function OnChainHandover() {
     <div className="card onchain-card">
       <div className="oc-row">
         <div>
-          <div className="oc-title">⛓️ NFT у блокчейні ICP</div>
+          <div className="oc-title">⛓️ NFT у блокчейні</div>
           {st && (
             <div className="muted" style={{ fontSize: 12 }}>
               У сховищі Marki: <strong>{st.inCustody.length}</strong>
