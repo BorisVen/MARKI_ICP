@@ -112,7 +112,9 @@ function MarkiApp() {
     return () => window.removeEventListener('marki:open-notification', on);
   }, []);
   // Back from a card payment (`?paid=…`): straight to «Тарифи» to see the result.
+  const [folder, setFolder] = useState<string>();
   const [page, setPage] = useState<PageId>(() => (new URLSearchParams(window.location.search).has('paid') ? 'plans' : 'home'));
+  useEffect(() => { if (page !== 'nfts') setFolder(undefined); }, [page]);
   const [route, setRoute] = useState<PublicRoute | null>(() => readPublicRoute());
   // A guest on a public page asked to sign in (or sign up).
   const [authMode, setAuthMode] = useState<'login' | 'signup' | null>(null);
@@ -227,12 +229,12 @@ function MarkiApp() {
       {page === 'reels'         && <ReelsPage key={`${reelStart}-${reelPanel}`} onJumpTo={setPage} startId={reelStart} startPanel={reelPanel} onBack={() => { setReelPanel(null); setPage('home'); }} />}
       {page === 'scan'          && <ScanPage onJumpTo={setPage} />}
       {page === 'home'          && <HomePage onJumpTo={setPage} onOpenFeed={id => { setReelStart(id ?? null); setReelPanel(null); setPage('reels'); }} />}
-      {page === 'nfts'          && <MyNftsPage onJumpTo={setPage} />}
+      {page === 'nfts'          && <MyNftsPage folder={folder} onJumpTo={setPage} />}
       {page === 'orders'        && <OrdersPage onJumpTo={setPage} />}
       {page === 'verify'        && <VerifyPage onJumpTo={setPage} />}
       {page === 'feed'          && <FeedPage />}
       {page === 'notifications' && <NotificationsPage />}
-      {page === 'profile'       && <ProfilePage onJumpTo={setPage} />}
+      {page === 'profile'       && <ProfilePage onJumpTo={(p, key) => { setFolder(key); setPage(p); }} />}
       {page === 'analytics'     && <AnalyticsPage onJumpTo={setPage} />}
       {page === 'create'        && <Suspense fallback={<div className="spinner">Завантаження…</div>}><CreateNftPage onJumpTo={setPage} /></Suspense>}
       {page === 'wallet'        && <Suspense fallback={<div className="spinner">Завантаження…</div>}><WalletPage onJumpTo={setPage} /></Suspense>}

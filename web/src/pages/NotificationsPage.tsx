@@ -1,5 +1,7 @@
+import GiftHistory from '../gifts/GiftHistory';
 import { useCallback, useEffect, useState } from 'react';
 import {
+  apiGiftRequests, apiMyGifts, type Gift, type GiftRequest,
   apiDeleteNotification,
   apiGetNotifications,
   apiMarkAllRead,
@@ -33,6 +35,9 @@ const cleanTitle = (title: string, icon?: string) => (icon && title.startsWith(i
 export default function NotificationsPage() {
   // Opening the inbox is the natural moment to offer phone notifications.
   useEffect(() => { askPushPermission().catch(() => {}); }, []);
+  const [requests, setRequests] = useState<GiftRequest[]>([]);
+  const [links, setLinks] = useState<Gift[]>([]);
+  const [historyError, setHistoryError] = useState(false);
   const [items, setItems] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +46,14 @@ export default function NotificationsPage() {
     setLoading(true);
     setError(null);
     try {
-      setItems(await apiGetNotifications());
+      const [notifications, gifts, history] = await Promise.allSettled([
+        apiGetNotifications(), apiMyGifts(), apiGiftRequests(),
+      ]);
+      setHistoryError(gifts.status === 'rejected' || history.status === 'rejected');
+      setRequests(history.status === 'fulfilled' ? history.value.incoming : []);
+      setLinks(gifts.status === 'fulfilled' ? gifts.value.sent : []);
+      if (notifications.status === 'rejected') throw notifications.reason;
+      setItems(notifications.value);
     } catch (e: any) {
       setError(e?.message ?? 'Не вдалося завантажити сповіщення');
     } finally {
@@ -82,6 +94,7 @@ export default function NotificationsPage() {
         </div>
       </div>
 
+      <GiftHistory requests={requests} links={links} error={historyError} loading={loading} />
       {error && <div className="error-banner">{error}</div>}
 
       {loading ? (

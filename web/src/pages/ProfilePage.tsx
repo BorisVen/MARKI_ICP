@@ -32,18 +32,19 @@ export const fmtCount = (n?: number) => {
   return v.toLocaleString('uk-UA');
 };
 
-type NftLike = { id: string; title: string; image?: string; imageUrl?: string; batchName?: string; views?: number };
+import { collectionKey } from '../editions';
+type NftLike = { batchId?: string; masterNftId?: string; editionNumber?: number; id: string; title: string; image?: string; imageUrl?: string; batchName?: string; views?: number };
 
 /** «Партії»: passports grouped by collection, with total views. */
 export function groupNfts<T extends NftLike>(nfts: T[]) {
   const map = new Map<string, T[]>();
   nfts.forEach(n => {
-    const key = n.batchName || n.title;
+    const key = collectionKey(n);
     map.set(key, [...(map.get(key) ?? []), n]);
   });
   return [...map.entries()]
-    .map(([name, items]) => ({
-      name,
+    .map(([key, items]) => ({
+      key, name: items[0].batchName || items[0].title,
       items,
       cover: items[0].imageUrl || items[0].image,
       views: items.reduce((a, n) => a + (n.views ?? 0), 0),
@@ -52,7 +53,7 @@ export function groupNfts<T extends NftLike>(nfts: T[]) {
 }
 
 /** Profile in the TikTok layout: identity and stats on top, content tabs below. */
-export default function ProfilePage({ onJumpTo }: { onJumpTo: (p: PageId) => void }) {
+export default function ProfilePage({ onJumpTo }: { onJumpTo: (p: PageId, folder?: string) => void }) {
   const { user, reload } = useAuth();
   const canCreate = useCanCreate();
   const [tab, setTab] = useState<Tab>('collections');
@@ -149,7 +150,7 @@ export default function ProfilePage({ onJumpTo }: { onJumpTo: (p: PageId) => voi
   );
 }
 
-function Collections({ onJumpTo }: { onJumpTo: (p: PageId) => void }) {
+function Collections({ onJumpTo }: { onJumpTo: (p: PageId, folder?: string) => void }) {
   const [nfts, setNfts] = useState<NFT[] | null>(null);
   useEffect(() => { apiGetNFTs().then(setNfts).catch(() => setNfts([])); }, []);
   const groups = useMemo(() => groupNfts(nfts ?? []), [nfts]);
@@ -161,7 +162,7 @@ function Collections({ onJumpTo }: { onJumpTo: (p: PageId) => void }) {
   return (
     <div className="profile-grid">
       {groups.map(g => (
-        <button key={g.name} className="pg-tile" onClick={() => onJumpTo('nfts')} title={g.name}>
+        <button key={g.key} className="pg-tile" onClick={() => onJumpTo('nfts', g.key)} title={g.name}>
           {g.cover ? <img src={g.cover} alt="" /> : <span className="pg-ph">🪪</span>}
           {g.items.length > 1 && <span className="pg-badge">{g.items.length} шт</span>}
           <span className="pg-views">▷ {fmtCount(g.views)}</span>
@@ -318,7 +319,7 @@ function EditField({ field, initial, onClose }: { field: Field; initial: string;
 }
 
 /** ☰ menu as a right-side drawer: profile card, shortcuts, settings, sign out. */
-function MenuSheet({ onClose, onJumpTo }: { onClose: () => void; onJumpTo: (p: PageId) => void }) {
+function MenuSheet({ onClose, onJumpTo }: { onClose: () => void; onJumpTo: (p: PageId, folder?: string) => void }) {
   const { user, logout } = useAuth();
   const canCreate = useCanCreate();
   const [view, setView] = useState<'menu' | 'settings'>('menu');

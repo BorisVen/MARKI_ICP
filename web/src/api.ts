@@ -442,7 +442,7 @@ export type PublicUserCard = {
   likesCount: number;
   isFollowing?: boolean;
 };
-export type PublicNft = { id: string; title: string; image?: string; batchName?: string; createdAt?: string; views?: number; nfcUid?: string | null; hasNfc?: boolean };
+export type PublicNft = { id: string; title: string; image?: string; batchId?: string; batchName?: string; createdAt?: string; views?: number; nfcUid?: string | null; hasNfc?: boolean };
 export type PublicPassport = {
   issuedByIdenity: boolean; issuerVerified: boolean; issuerName: string; ownerName?: string; nft: NFT;
   /** The QR's NFT was given or sold since: where it is now. */

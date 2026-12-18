@@ -140,7 +140,16 @@ pub async fn create(
         id: Uuid::new_v4().simple().to_string(),
         owner_id: req.owner_id.clone(),
         nft_id: nft.id.clone(),
-        nft_title: nft.title.clone(),
+        nft_title: {
+            let number = nft.edition_number.or_else(|| nft.batch_index.map(|i| i + 1));
+            let total = nft.edition_count.or_else(|| nft.batch_size.map(|size| {
+                size.saturating_sub(u32::from(nft.master_nft_id.is_some()))
+            }));
+            match (number, total) {
+                (Some(n), Some(t)) if n > 0 => format!("{} № {} з {}", nft.title, n, t),
+                _ => nft.title.clone(),
+            }
+        },
         nft_image: nft.image.clone(),
         requester_id: auth.uid.clone(),
         requester_name: text(&me, "name"),
@@ -168,19 +177,8 @@ pub async fn mine(
     Ok(Json(MyRequests { incoming: incoming?, outgoing: outgoing? }))
 }
 
-/// Index of the NFT to give for a request: the requested one when it is free,
-/// else a free copy of the same collection (not in a gift link, not on sale).
 fn pick_copy(wallet: &[crate::models::Nft], requested: &str, reserved: &[String]) -> Option<usize> {
-    let free = |n: &crate::models::Nft| !reserved.contains(&n.id) && !n.for_sale;
-    if let Some(i) = wallet.iter().position(|n| n.id == requested && free(n)) {
-        return Some(i);
-    }
-    let original = wallet.iter().find(|n| n.id == requested);
-    let same = |n: &crate::models::Nft| match original {
-        Some(o) => o.batch_id.is_some() && n.batch_id == o.batch_id || o.batch_id.is_none() && o.batch_name.is_some() && n.batch_name == o.batch_name,
-        None => false,
-    };
-    wallet.iter().position(|n| n.gift_collection && free(n) && same(n))
+    wallet.iter().position(|n| n.id == requested && !reserved.contains(&n.id) && !n.for_sale)
 }
 
 /// `POST /api/gift-requests/:id/approve` — give the NFT to the requester.
@@ -199,10 +197,8 @@ pub async fn approve(
     }
     let reserved = reserved_ids(&state, &auth.uid).await?;
     let mut owner_wallet = load_nfts(&state, &auth.uid).await?;
-    // Copies of a collection are interchangeable: if the scanned one waits in a
-    // gift link (or is gone), give any free copy of the same collection instead.
     let pos = pick_copy(&owner_wallet, &request.nft_id, &reserved)
-        .ok_or_else(|| AppError::Conflict("Усі NFT цієї колекції вже в посиланнях-подарунках або передані — скасуйте одне посилання".into()))?;
+        .ok_or_else(|| AppError::Conflict("Цей примірник уже передано, зарезервовано або виставлено на продаж".into()))?;
     let source = owner_wallet.remove(pos);
     request.nft_id = source.id.clone();
     let owner = user_doc(&state, &auth.uid).await?;
@@ -288,11 +284,11 @@ mod tests {
     }
 
     #[test]
-    fn a_reserved_copy_is_swapped_for_a_free_one() {
+    fn never_substitute_another_copy() {
         let w = vec![nft("a", "b1"), nft("b", "b1"), nft("x", "b2")];
         assert_eq!(pick_copy(&w, "a", &[]), Some(0));
-        // "a" waits in a gift link: give "b" from the same collection.
-        assert_eq!(pick_copy(&w, "a", &["a".into()]), Some(1));
+        assert_eq!(pick_copy(&w, "missing", &[]), None);
+        assert_eq!(pick_copy(&w, "a", &["a".into()]), None);
         // Nothing free in that collection (the other one isn't a copy).
         assert_eq!(pick_copy(&w, "a", &["a".into(), "b".into()]), None);
     }

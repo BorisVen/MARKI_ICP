@@ -1,3 +1,4 @@
+import { collectionKey, serial, editionLabel } from '../editions';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiGetNFTs, apiMyGifts, type NFT } from '../api';
 import { useAuth } from '../auth';
@@ -18,9 +19,9 @@ export const passportNo = (id: string) => {
 const onChain = (n: NFT) => (n.mintAddress?.startsWith('icp:') ? n.mintAddress.split(':')[2] : null);
 
 /** NFT passports in the user's Marki wallet. */
-export default function MyNftsPage({ onJumpTo }: { onJumpTo: (p: PageId) => void }) {
+export default function MyNftsPage({ onJumpTo, folder }: { folder?: string; onJumpTo: (p: PageId) => void }) {
   const { user } = useAuth();
-  const [nfts, setNfts] = useState<NFT[]>([]);
+  const [wallet, setNfts] = useState<NFT[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<NFT | null>(null);
@@ -43,13 +44,15 @@ export default function MyNftsPage({ onJumpTo }: { onJumpTo: (p: PageId) => void
 
   useEffect(() => { reload(); }, [reload]);
 
+  const nfts = folder ? wallet.filter(n => collectionKey(n) === folder)
+    .sort((a,b) => (serial(a) ?? 0) - (serial(b) ?? 0)) : wallet;
   const withNfc = nfts.filter(n => n.nfcUid).length;
 
   if (open) {
     // The list reloads (e.g. the collection became a gift one): show the fresh record.
     const current = nfts.find(n => n.id === open.id) ?? open;
     // Same collection (batch) as the open passport: its copies can be shared together.
-    const collection = (current.batchName ? nfts.filter(n => n.batchName === current.batchName) : [current])
+    const collection = nfts.filter(n => collectionKey(n) === collectionKey(current))
       .filter(n => !(n.editionNumber === 0 && n.editionCount));
     return <Passport nft={current} collection={collection} reserved={reserved} ownerName={user?.name ?? ''} ownerId={user?.uid ?? ''} onBack={() => { setOpen(null); reload(); }} onGifted={reload} />;
   }
@@ -58,7 +61,8 @@ export default function MyNftsPage({ onJumpTo }: { onJumpTo: (p: PageId) => void
     <div>
       <div className="page-head">
         <div>
-          <h2>Мої паспорти</h2>
+          {folder && <button className="btn" onClick={() => onJumpTo('profile')}>← Колекції</button>}
+          <h2>{folder ? nfts[0]?.batchName || nfts[0]?.title || 'Колекція' : 'Мої паспорти'}</h2>
           <p>
             {nfts.length > 0
               ? `${nfts.length} ${plural(nfts.length, 'товар', 'товари', 'товарів')} з цифровим паспортом${withNfc ? ` · ${withNfc} з NFC` : ''}`
@@ -86,7 +90,7 @@ export default function MyNftsPage({ onJumpTo }: { onJumpTo: (p: PageId) => void
               {nftImage(n) ? <img src={nftImage(n)} alt={n.title} /> : <div className="pc-placeholder">🪪</div>}
               <span className="pt-seal" title="Оригінал">✓</span>
               <div className="pc-body">
-                <div className="pc-title">{n.title}</div>
+                <div className="pc-title">{n.title} {editionLabel(n)}</div>
                 <div className="muted" style={{ fontSize: 11, fontFamily: 'monospace' }}>{passportNo(n.id)}</div>
                 <div className="pc-foot">
                   {n.nfcUid ? <span className="badge badge-success">NFC</span> : <span className="badge badge-muted">паспорт</span>}
@@ -105,7 +109,7 @@ export function Passport({ nft, collection, reserved, ownerName, ownerId, onBack
   nft: NFT; collection: NFT[]; reserved: Set<string>; ownerName: string; ownerId: string;
   onBack: () => void; onGifted: () => void;
 }) {
-  const free = collection.filter(n => !reserved.has(n.id));
+  const free = collection.filter(n => !n.forSale && !reserved.has(n.id));
   const [tab, setTab] = useState<'passport' | 'share'>('passport');
   const token = onChain(nft);
   const chain = ownershipChain(nft, ownerName);
@@ -137,6 +141,7 @@ export function Passport({ nft, collection, reserved, ownerName, ownerId, onBack
             {nft.nfcUid && <span className="chain-badge info">📲 NFC-мітка</span>}
             {token && <span className="chain-badge info">⛓️ № {token}</span>}
           </div>
+          <strong>{editionLabel(nft)}</strong>
           <div className="ph-no">{passportNo(nft.id)}</div>
         </div>
       </div>

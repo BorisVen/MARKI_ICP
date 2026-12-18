@@ -95,5 +95,5 @@ async fn main() -> anyhow::Result<()> {
 }
 
 async fn health() -> Json<serde_json::Value> {
-    Json(serde_json::json!({ "status": "ok", "service": "idenity-api" }))
+    Json(serde_json::json!({ "status": "ok", "service": "idenity-api", "giftVersion": "4.7" }))
 }

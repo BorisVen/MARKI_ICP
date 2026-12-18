@@ -4,6 +4,7 @@ import { useAuth } from '../auth';
 import GuestPrompt from '../GuestPrompt';
 import { fmtDateTime } from '../format';
 import Logo from '../Logo';
+import { editionLabel } from '../editions';
 import { passportNo } from './MyNftsPage';
 import { OwnerChain, ownershipChain } from '../ownership';
 import { Icon } from '../icons';
@@ -127,6 +128,7 @@ export default function NftViewerPage({ source, onClose, onSignIn }: Props) {
               {data.verified && <div className="viewer-verdict">✓ Оригінал · паспорт перевірено Marki</div>}
               <div className="ph-label" style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '.1em', color: 'var(--muted)' }}>Цифровий паспорт товару</div>
               <h1 className="viewer-title">{nft.title}</h1>
+              <strong>{editionLabel(nft)}</strong>
               {nft.description && <p style={{ margin: '0 0 16px', fontSize: 15, lineHeight: 1.6, color: 'var(--muted)' }}>{nft.description}</p>}
 
               <div className="card">

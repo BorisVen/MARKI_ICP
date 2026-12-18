@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { editionLabel, serial } from '../editions';
 import QRCode from 'qrcode';
 import { apiSetGiftCollection, type NFT } from '../api';
 import { Icon } from '../icons';
@@ -22,7 +23,7 @@ export default function QrPicker({ nft, copies, ownerId, gift, onChanged }: {
   gift: boolean;
   onChanged: () => void;
 }) {
-  const number = (n: NFT, i: number) => n.editionNumber || (n.batchIndex != null ? n.batchIndex + 1 : i + 1);
+  const number = (n: NFT, i: number) => serial(n) ?? i + 1;
   const list = useMemo(() => copies.map((n, i) => ({ n, no: number(n, i) })).sort((a, b) => a.no - b.no), [copies]);
   const [picked, setPicked] = useState<Set<string>>(() => new Set(copies.some(c => c.id === nft.id) ? [nft.id] : copies.slice(0, 1).map(c => c.id)));
   const [qrs, setQrs] = useState<Record<string, string>>({});
@@ -42,7 +43,9 @@ export default function QrPicker({ nft, copies, ownerId, gift, onChanged }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shownIds, ownerId]);
 
+  const [multiple, setMultiple] = useState(false);
   const toggle = (id: string) => setPicked(p => {
+    if (!multiple) return new Set([id]);
     const next = new Set(p);
     if (next.has(id)) next.delete(id); else next.add(id);
     return next;
@@ -55,7 +58,7 @@ export default function QrPicker({ nft, copies, ownerId, gift, onChanged }: {
     setError(null);
     try {
       const title = nft.batchName || nft.title;
-      const sheets = await renderQrSheets(chosen.map(x => ({ url: urlOf(x.n, ownerId), label: `№ ${x.no}` })), title,
+      const sheets = await renderQrSheets(chosen.map(x => ({ url: urlOf(x.n, ownerId), label: editionLabel(x.n) || `№ ${x.no}` })), title,
         gift ? 'Відскануй QR і запроси подарунок у Marki' : 'Відскануй QR і перевір цифровий паспорт у Marki');
       const files = sheets.map((blob, i) => ({ name: `marki-qr-${i + 1}.png`, blob }));
       const single = chosen.length === 1 ? ` ${urlOf(chosen[0].n, ownerId)}` : '';
@@ -107,11 +110,15 @@ export default function QrPicker({ nft, copies, ownerId, gift, onChanged }: {
 
       {list.length > 1 && (
         <>
-          <div className="qp-quick">
+          <label><input type="checkbox" checked={multiple} onChange={e => {
+            setMultiple(e.target.checked);
+            if (!e.target.checked) setPicked(new Set(chosen.slice(0, 1).map(x => x.n.id)));
+          }} /> Вибрати кілька</label>
+          {multiple && <div className="qp-quick">
             {[5, 10, 25].filter(c => c < list.length).map(c => <button key={c} className="chip" onClick={() => pickFirst(c)}>{c} шт</button>)}
             <button className="chip" onClick={() => pickFirst(list.length)}>Усі {list.length}</button>
             {picked.size > 0 && <button className="chip" onClick={() => setPicked(new Set())}>Скинути</button>}
-          </div>
+          </div>}
           <div className="qp-grid">
             {list.map(({ n, no }) => (
               <button key={n.id} className={`qp-no ${picked.has(n.id) ? 'on' : ''}`} aria-pressed={picked.has(n.id)} onClick={() => toggle(n.id)}>{no}</button>
@@ -125,7 +132,7 @@ export default function QrPicker({ nft, copies, ownerId, gift, onChanged }: {
           {chosen.slice(0, PREVIEW).map(({ n, no }) => (
             <figure key={n.id}>
               {qrs[n.id] ? <img src={qrs[n.id]} alt={`QR № ${no}`} /> : <div className="qp-blank" />}
-              <figcaption>№ {no}</figcaption>
+              <figcaption>{editionLabel(n) || `№ ${no}`}</figcaption>
             </figure>
           ))}
           {chosen.length > PREVIEW && <div className="qp-rest">+{chosen.length - PREVIEW}</div>}

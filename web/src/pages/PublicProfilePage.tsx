@@ -125,7 +125,7 @@ export default function PublicProfilePage({ username, onClose, onSignIn }: {
             ) : (
               <div className="profile-grid">
                 {groups.map(g => (
-                  <button key={g.name} className="pg-tile" onClick={() => openPassport(g.items[0].id)} title={g.name}>
+                  <button key={g.key} className="pg-tile" onClick={() => openPassport(g.items[0].id)} title={g.name}>
                     {g.cover ? <img src={g.cover} alt="" /> : <span className="pg-ph">🪪</span>}
                     {g.items.length > 1 && <span className="pg-badge">{g.items.length} шт</span>}
                     <span className="pg-views">▷ {fmtCount(g.views)}</span>

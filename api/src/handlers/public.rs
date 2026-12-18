@@ -35,6 +35,7 @@ pub struct PublicNft {
     id: String,
     title: String,
     image: String,
+    batch_id: Option<String>,
     batch_name: Option<String>,
     created_at: String,
     views: u64,
@@ -196,6 +197,7 @@ pub async fn get_user_nfts(
             id: nft.id,
             title: nft.title,
             image: nft.image,
+            batch_id: nft.batch_id,
             batch_name: nft.batch_name,
             created_at: nft.created_at,
         })
