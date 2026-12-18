@@ -97,7 +97,7 @@ export default function QrPicker({ nft, copies, ownerId, gift, onChanged }: {
     }
   };
 
-  if (list.length === 0) return <div className="card muted">Усі копії цієї колекції вже роздано.</div>;
+  if (list.length === 0) return <div className="card muted">Немає вільних примірників. Перевірте активні посилання й оголошення про продаж.</div>;
 
   return (
     <div className="card qr-picker">
@@ -110,10 +110,18 @@ export default function QrPicker({ nft, copies, ownerId, gift, onChanged }: {
 
       {list.length > 1 && (
         <>
-          <label><input type="checkbox" checked={multiple} onChange={e => {
-            setMultiple(e.target.checked);
-            if (!e.target.checked) setPicked(new Set(chosen.slice(0, 1).map(x => x.n.id)));
-          }} /> Вибрати кілька</label>
+          <div className="qp-mode" role="group" aria-label="Кількість QR-кодів">
+            <button type="button" aria-pressed={!multiple} onClick={() => {
+              setMultiple(false);
+              setPicked(new Set([chosen[0]?.n.id ?? list[0].n.id]));
+            }}>
+              <Icon.QrCode size={17} /> Один
+            </button>
+            <button type="button" aria-pressed={multiple} onClick={() => setMultiple(true)}>
+              <Icon.Grid size={17} /> Кілька
+              {multiple && <span aria-live="polite" aria-label={`Вибрано: ${chosen.length}`}>{chosen.length}</span>}
+            </button>
+          </div>
           {multiple && <div className="qp-quick">
             {[5, 10, 25].filter(c => c < list.length).map(c => <button key={c} className="chip" onClick={() => pickFirst(c)}>{c} шт</button>)}
             <button className="chip" onClick={() => pickFirst(list.length)}>Усі {list.length}</button>
